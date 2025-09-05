@@ -1,79 +1,63 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import api from "../utils/api";
 
-export default function LandingPage() {
-  const ultimos = [
-    { id: 3, nome: "Ana Lima", cargo: "UX Designer" },
-    { id: 2, nome: "João Souza", cargo: "Analista de Dados" },
-    { id: 1, nome: "Maria Silva", cargo: "Desenvolvedora Frontend" },
-  ];
+function LandingPage() {
+  const [curriculos, setCurriculos] = useState([]);
+
+  useEffect(() => {
+    api.get("/curriculos").then((res) => {
+      const ultimos = res.data.slice(-3).reverse();
+      setCurriculos(ultimos);
+    });
+  }, []);
 
   return (
-    <div className="space-y-12">
-      {/* Hero */}
-      <section className="text-center py-12 md:py-16 bg-white rounded-2xl shadow-md">
-        <h1 className="text-4xl md:text-5xl font-extrabold text-blue-600">
-          Construa seu currículo com elegância
-        </h1>
-        <p className="mt-4 text-gray-600 max-w-2xl mx-auto">
-          Crie, visualize e gerencie seus currículos de forma simples, rápida e
-          profissional.
+    <div className="text-center p-8">
+      <section className="mb-12">
+        <h1 className="text-4xl font-bold mb-4">Bem-vindo ao Currículo+</h1>
+        <p className="text-gray-700">
+          Crie, edite e visualize currículos de forma simples e rápida.
         </p>
-        <div className="mt-6 flex gap-4 justify-center">
+        <div className="mt-6 flex justify-center gap-4">
           <Link
-            to="/criar-curriculo"
-            className="px-6 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 shadow"
+            to="/novo"
+            className="bg-blue-600 text-white px-6 py-3 rounded shadow hover:bg-blue-700"
           >
-            Criar meu currículo
+            Criar Currículo
           </Link>
           <Link
-            to="/visualizar-curriculos"
-            className="px-6 py-3 rounded-xl bg-gray-200 text-gray-800 hover:bg-gray-300"
+            to="/lista"
+            className="bg-gray-200 px-6 py-3 rounded shadow hover:bg-gray-300"
           >
-            Ver currículos
+            Ver Lista
           </Link>
         </div>
       </section>
 
-      {/* Estatísticas */}
-      <section className="grid md:grid-cols-3 gap-6">
-        {[
-          { label: "Currículos cadastrados", valor: "12" },
-          { label: "Última edição", valor: "hoje" },
-          { label: "Média de seções", valor: "5" },
-        ].map((item, i) => (
-          <div key={i} className="bg-white rounded-2xl p-6 shadow-md text-center">
-            <p className="text-sm text-gray-500">{item.label}</p>
-            <p className="text-3xl font-bold mt-2 text-blue-600">{item.valor}</p>
-          </div>
-        ))}
-      </section>
-
-      {/* Últimos currículos */}
-      <section className="bg-white rounded-2xl p-6 shadow-md">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-gray-800">
-            Últimos 3 currículos
-          </h2>
-          <Link
-            to="/visualizar-curriculos"
-            className="text-blue-600 hover:underline"
-          >
-            Ver todos
-          </Link>
-        </div>
-        <div className="grid md:grid-cols-3 gap-4">
-          {ultimos.map((c) => (
-            <Link
-              key={c.id}
-              to={`/curriculo/${c.id}`}
-              className="border rounded-xl p-4 hover:shadow-lg transition"
-            >
-              <p className="font-semibold">{c.nome}</p>
-              <p className="text-sm text-gray-600">{c.cargo}</p>
-            </Link>
-          ))}
-        </div>
+      <section>
+        <h2 className="text-2xl font-semibold mb-4">Últimos Currículos</h2>
+        {curriculos.length === 0 ? (
+          <p className="text-gray-600">Nenhum currículo cadastrado ainda.</p>
+        ) : (
+          <ul className="space-y-3">
+            {curriculos.map((c) => (
+              <li key={c.id} className="border p-4 rounded shadow">
+                <h3 className="text-lg font-bold">{c.nome}</h3>
+                <p className="text-gray-600">{c.email}</p>
+                <Link
+                  to={`/curriculo/${c.id}`}
+                  className="text-blue-600 hover:underline"
+                >
+                  Ver detalhes
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );
 }
+
+export default LandingPage;

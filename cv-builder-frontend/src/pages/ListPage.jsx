@@ -1,29 +1,39 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import api from "../utils/api";
 
-export default function ListPage() {
-  const curriculos = [
-    { id: 1, nome: "Maria Silva", cargo: "Desenvolvedora Frontend" },
-    { id: 2, nome: "João Santos", cargo: "Analista de Dados" },
-    { id: 3, nome: "Ana Costa", cargo: "UX Designer" },
-  ];
+function ListPage() {
+  const [curriculos, setCurriculos] = useState([]);
+
+  useEffect(() => {
+    api.get("/curriculos").then((res) => setCurriculos(res.data));
+  }, []);
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Lista de Currículos</h1>
-      <ul className="space-y-4">
-        {curriculos.map((c) => (
-          <li key={c.id} className="border p-4 rounded-lg shadow-sm">
-            <p className="font-semibold">{c.nome}</p>
-            <p className="text-gray-600">{c.cargo}</p>
-            <Link
-              to={`/view/${c.id}`}
-              className="text-blue-500 hover:underline mt-2 inline-block"
-            >
-              Ver currículo
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <div className="p-8">
+      <h2 classFName="text-2xl font-bold mb-6">Lista de Currículos</h2>
+      {curriculos.length === 0 ? (
+        <p className="text-gray-600">Nenhum currículo encontrado.</p>
+      ) : (
+        <ul className="space-y-3">
+          {curriculos.map((c) => (
+            <li key={c.id} className="border p-4 rounded shadow flex justify-between">
+              <div>
+                <h3 className="font-bold">{c.nome}</h3>
+                <p>{c.email}</p>
+              </div>
+              <Link
+                to={`/curriculo/${c.id}`}
+                className="text-blue-600 hover:underline"
+              >
+                Ver detalhes
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
+
+export default ListPage;

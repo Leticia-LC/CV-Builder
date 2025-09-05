@@ -22,13 +22,13 @@ const saveDB = (data) => {
   fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
 };
 
-// 📌 GET todos os currículos
+// GET todos os currículos
 app.get("/curriculos", (req, res) => {
   const db = readDB();
   res.json(db.curriculos);
 });
 
-// 📌 GET currículo por ID
+// GET currículo por ID
 app.get("/curriculos/:id", (req, res) => {
   const db = readDB();
   const curriculo = db.curriculos.find((c) => c.id === parseInt(req.params.id));
@@ -38,7 +38,7 @@ app.get("/curriculos/:id", (req, res) => {
   res.json(curriculo);
 });
 
-// 📌 POST criar currículo
+// POST criar currículo
 app.post("/curriculos", (req, res) => {
   const db = readDB();
   const novo = { id: Date.now(), ...req.body };
@@ -47,7 +47,7 @@ app.post("/curriculos", (req, res) => {
   res.status(201).json(novo);
 });
 
-// 📌 PUT atualizar currículo
+// PUT atualizar currículo
 app.put("/curriculos/:id", (req, res) => {
   const db = readDB();
   const index = db.curriculos.findIndex(
@@ -62,7 +62,7 @@ app.put("/curriculos/:id", (req, res) => {
   res.json(db.curriculos[index]);
 });
 
-// 📌 DELETE currículo
+// DELETE currículo
 app.delete("/curriculos/:id", (req, res) => {
   const db = readDB();
   const novaLista = db.curriculos.filter(
@@ -76,7 +76,7 @@ app.delete("/curriculos/:id", (req, res) => {
   res.json({ message: "Currículo excluído com sucesso" });
 });
 
-// 📌 Iniciar servidor
+// Iniciar servidor
 app.listen(5000, () => {
   console.log("Servidor rodando na porta 5000 🚀");
 });

@@ -34,44 +34,68 @@ function ViewPage() {
 
   return (
     <div className="p-8 max-w-3xl mx-auto bg-white shadow-lg rounded-lg">
+      {/* Cabeçalho */}
       <header className="border-b pb-4 mb-6">
         <h1 className="text-3xl font-bold">{curriculo.nome}</h1>
         <p className="text-gray-600">{curriculo.email}</p>
         <p className="text-gray-600">{curriculo.telefone}</p>
+        <p className="text-gray-600 mt-2">
+          {curriculo.rua}, {curriculo.numero} - {curriculo.bairro},{" "}
+          {curriculo.cidade} - {curriculo.estado}, CEP {curriculo.cep}
+        </p>
       </header>
 
-      <section className="mb-4">
-        <h2 className="text-xl font-semibold">Resumo</h2>
-        <p className="text-gray-700">{curriculo.resumo}</p>
-      </section>
-
-      <section className="mb-4">
-        <h2 className="text-xl font-semibold">Experiências</h2>
-        <ul className="list-disc list-inside">
-          {curriculo.experiencias.map((exp, i) => (
-            <li key={i}>{exp}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="mb-4">
-        <h2 className="text-xl font-semibold">Formações</h2>
-        <ul className="list-disc list-inside">
-          {curriculo.formacoes.map((f, i) => (
-            <li key={i}>{f}</li>
-          ))}
-        </ul>
-      </section>
-
+      {/* Resumo */}
       <section className="mb-6">
-        <h2 className="text-xl font-semibold">Idiomas</h2>
-        <ul className="list-disc list-inside">
-          {curriculo.idiomas.map((idioma, i) => (
-            <li key={i}>{idioma}</li>
+        <h2 className="text-xl font-semibold border-b mb-2">Resumo Profissional</h2>
+        <p className="text-gray-700 whitespace-pre-line">{curriculo.resumo}</p>
+      </section>
+
+      {/* Experiência */}
+      <section className="mb-6">
+        <h2 className="text-xl font-semibold border-b mb-2">Experiência Profissional</h2>
+        <ul className="space-y-4">
+          {curriculo.experiencias?.map((exp, i) => (
+            <li key={i} className="border p-3 rounded">
+              <p className="font-bold">{exp.cargo}</p>
+              <p className="text-gray-600">{exp.empresa}</p>
+              <p className="text-sm text-gray-500">
+                {exp.inicio} - {exp.fim}
+              </p>
+              <p className="mt-1 text-gray-700">{exp.descricao}</p>
+            </li>
           ))}
         </ul>
       </section>
 
+      {/* Formação */}
+      <section className="mb-6">
+        <h2 className="text-xl font-semibold border-b mb-2">Formação Acadêmica</h2>
+        <ul className="space-y-4">
+          {curriculo.formacoes?.map((f, i) => (
+            <li key={i} className="border p-3 rounded">
+              <p className="font-bold">{f.curso}</p>
+              <p className="text-gray-600">{f.instituicao}</p>
+              <p className="text-sm text-gray-500">Ano de conclusão: {f.ano}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Idiomas */}
+      <section className="mb-6">
+        <h2 className="text-xl font-semibold border-b mb-2">Idiomas</h2>
+        <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {curriculo.idiomas?.map((idioma, i) => (
+            <li key={i} className="border p-3 rounded flex justify-between">
+              <span>{idioma.idioma}</span>
+              <span className="text-gray-600">{idioma.nivel}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Botões */}
       <div className="flex justify-end gap-4">
         <Link
           to={`/novo?id=${id}`}

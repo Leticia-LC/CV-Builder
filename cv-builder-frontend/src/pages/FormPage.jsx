@@ -1,181 +1,195 @@
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import api from "../utils/api";
 import Swal from "sweetalert2";
+import api from "../utils/api";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import IMask from "imask";
 
 const schema = yup.object().shape({
   nome: yup.string().required("Nome é obrigatório"),
   email: yup.string().email("Email inválido").required("Email é obrigatório"),
-  telefone: yup
-    .string()
-    .matches(/^\(\d{2}\)\s\d{5}-\d{4}$/, "Formato inválido (ex: (99) 99999-9999)")
-    .required("Telefone é obrigatório"),
-  resumo: yup.string().requireFd("Resumo é obrigatório"),
+  telefone: yup.string().matches(/^\(\d{2}\) \d{5}-\d{4}$/, "Telefone inválido").required(),
+  cep: yup.string().required("CEP obrigatório"),
+  rua: yup.string().required("Rua obrigatória"),
+  numero: yup.string().required("Número obrigatório"),
+  bairro: yup.string().required("Bairro obrigatório"),
+  cidade: yup.string().required("Cidade obrigatória"),
+  estado: yup.string().required("Estado obrigatório"),
+  resumo: yup.string().required("Resumo é obrigatório"),
+  experiencias: yup.array().of(
+    yup.object().shape({
+      cargo: yup.string().required("Cargo obrigatório"),
+      empresa: yup.string().required("Empresa obrigatória"),
+      inicio: yup.string().required("Data início obrigatória"),
+      fim: yup.string().required("Data fim obrigatória"),
+      descricao: yup.string().required("Descrição obrigatória"),
+    })
+  ),
+  formacoes: yup.array().of(
+    yup.object().shape({
+      curso: yup.string().required("Curso obrigatório"),
+      instituicao: yup.string().required("Instituição obrigatória"),
+      ano: yup.string().required("Ano obrigatório"),
+    })
+  ),
+  idiomas: yup.array().of(
+    yup.object().shape({
+      idioma: yup.string().required("Idioma obrigatório"),
+      nivel: yup.string().required("Nível obrigatório"),
+    })
+  ),
 });
 
 function FormPage() {
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    formState: { errors },
-    reset,
-  } = useForm({
-    resolver: yupResolver(schema),
-  });
-
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const id = searchParams.get("id"); // pega o id se existir
+  const id = searchParams.get("id");
 
-  // Se for edição, carrega os dados
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(schema),
+    defaultValues: {
+      experiencias: [{ cargo: "", empresa: "", inicio: "", fim: "", descricao: "" }],
+      formacoes: [{ curso: "", instituicao: "", ano: "" }],
+      idiomas: [{ idioma: "", nivel: "" }],
+    },
+  });
+
+  // Field Arrays
+  const { fields: expFields, append: addExp } = useFieldArray({ control, name: "experiencias" });
+  const { fields: formFields, append: addForm } = useFieldArray({ control, name: "formacoes" });
+  const { fields: idiFields, append: addIdioma } = useFieldArray({ control, name: "idiomas" });
+
+  // Carregar dados para edição
   useEffect(() => {
     if (id) {
       api.get(`/curriculos/${id}`).then((res) => {
-        const data = res.data;
-        setValue("nome", data.nome);
-        setValue("email", data.email);
-        setValue("telefone", data.telefone);
-        setValue("resumo", data.resumo);
-        setValue("experiencias", data.experiencias.join("\n"));
-        setValue("formacoes", data.formacoes.join("\n"));
-        setValue("idiomas", data.idiomas.join("\n"));
+        reset(res.data);
       });
     }
-  }, [id, setValue]);
+  }, [id, reset]);
 
+  // Máscaras (telefone e CEP)
+  useEffect(() => {
+    const telInput = document.getElementById("telefone");
+    if (telInput) {
+      IMask(telInput, { mask: "(00) 00000-0000" });
+    }
+    const cepInput = document.getElementById("cep");
+    if (cepInput) {
+      IMask(cepInput, { mask: "00000-000" });
+    }
+  }, []);
+
+  // Salvar
   const onSubmit = async (data) => {
-    const payload = {
-      ...data,
-      experiencias: data.experiencias
-        ? data.experiencias.split("\n").map((e) => e.trim()).filter(Boolean)
-        : [],
-      formacoes: data.formacoes
-        ? data.formacoes.split("\n").map((f) => f.trim()).filter(Boolean)
-        : [],
-      idiomas: data.idiomas
-        ? data.idiomas.split("\n").map((i) => i.trim()).filter(Boolean)
-        : [],
-    };
-
     try {
       if (id) {
-        await api.put(`/curriculos/${id}`, payload);
-        Swal.fire("Sucesso", "Currículo atualizado com sucesso!", "success");
+        await api.put(`/curriculos/${id}`, data);
+        Swal.fire("Sucesso", "Currículo atualizado!", "success");
       } else {
-        await api.post("/curriculos", payload);
-        Swal.fire("Sucesso", "Currículo criado com sucesso!", "success");
+        await api.post("/curriculos", data);
+        Swal.fire("Sucesso", "Currículo criado!", "success");
       }
       navigate("/lista");
     } catch (error) {
-      Swal.fire("Erro", "Ocorreu um problema ao salvar.", "error");
+      Swal.fire("Erro", "Não foi possível salvar", "error");
     }
   };
 
   return (
-    <div className="p-8 max-w-3xl mx-auto">
-      <h2 className="text-2xl font-bold mb-6">
-        {id ? "Editar Currículo" : "Novo Currículo"}
-      </h2>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {/* Nome */}
-        <div>
-          <label className="block font-semibold">Nome</label>
-          <input
-            {...register("nome")}
-            className="w-full border rounded p-2"
-            placeholder="Digite seu nome"
-          />
-          {errors.nome && <p className="text-red-600">{errors.nome.message}</p>}
-        </div>
+    <div className="p-6 max-w-3xl mx-auto">
+      <h1 className="text-2xl font-bold mb-4">{id ? "Editar Currículo" : "Novo Currículo"}</h1>
 
-        {/* Email */}
-        <div>
-          <label className="block font-semibold">Email</label>
-          <input
-            {...register("email")}
-            className="w-full border rounded p-2"
-            placeholder="Digite seu email"
-          />
-          {errors.email && <p className="text-red-600">{errors.email.message}</p>}
-        </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        {/* Informações Pessoais */}
+        <div className="space-y-3">
+          <h2 className="font-bold text-lg">Informações Pessoais</h2>
+          <input {...register("nome")} placeholder="Nome" className="input" />
+          <p className="text-red-500">{errors.nome?.message}</p>
 
-        {/* Telefone */}
-        <div>
-          <label className="block font-semibold">Telefone</label>
-          <input
-            {...register("telefone")}
-            className="w-full border rounded p-2"
-            placeholder="(99) 99999-9999"
-          />
-          {errors.telefone && (
-            <p className="text-red-600">{errors.telefone.message}</p>
-          )}
+          <input {...register("email")} placeholder="Email" className="input" />
+          <p className="text-red-500">{errors.email?.message}</p>
+
+          <input id="telefone" {...register("telefone")} placeholder="Telefone" className="input" />
+          <p className="text-red-500">{errors.telefone?.message}</p>
+
+          <input id="cep" {...register("cep")} placeholder="CEP" className="input" />
+          <input {...register("rua")} placeholder="Rua" className="input" />
+          <input {...register("numero")} placeholder="Número" className="input" />
+          <input {...register("bairro")} placeholder="Bairro" className="input" />
+          <input {...register("cidade")} placeholder="Cidade" className="input" />
+          <input {...register("estado")} placeholder="Estado" className="input" />
         </div>
 
         {/* Resumo */}
         <div>
-          <label className="block font-semibold">Resumo</label>
-          <textarea
-            {...register("resumo")}
-            className="w-full border rounded p-2"
-            placeholder="Resumo profissional..."
-          />
-          {errors.resumo && (
-            <p className="text-red-600">{errors.resumo.message}</p>
-          )}
+          <h2 className="font-bold text-lg">Resumo Profissional</h2>
+          <textarea {...register("resumo")} placeholder="Resumo" className="input" />
+          <p className="text-red-500">{errors.resumo?.message}</p>
         </div>
 
-        {/* Experiências */}
+        {/* Experiência */}
         <div>
-          <label className="block font-semibold">Experiências</label>
-          <textarea
-            {...register("experiencias")}
-            className="w-full border rounded p-2"
-            placeholder="Uma experiência por linha"
-          />
+          <h2 className="font-bold text-lg">Experiência Profissional</h2>
+          {expFields.map((field, index) => (
+            <div key={field.id} className="space-y-2 border p-2 rounded mb-2">
+              <input {...register(`experiencias.${index}.cargo`)} placeholder="Cargo" className="input" />
+              <input {...register(`experiencias.${index}.empresa`)} placeholder="Empresa" className="input" />
+              <input {...register(`experiencias.${index}.inicio`)} placeholder="Data início" className="input" />
+              <input {...register(`experiencias.${index}.fim`)} placeholder="Data fim" className="input" />
+              <textarea {...register(`experiencias.${index}.descricao`)} placeholder="Descrição" className="input" />
+            </div>
+          ))}
+          <button type="button" onClick={() => addExp({ cargo: "", empresa: "", inicio: "", fim: "", descricao: "" })} className="btn">
+            + Adicionar Experiência
+          </button>
         </div>
 
-        {/* Formações */}
+        {/* Formação */}
         <div>
-          <label className="block font-semibold">Formações</label>
-          <textarea
-            {...register("formacoes")}
-            className="w-full border rounded p-2"
-            placeholder="Uma formação por linha"
-          />
+          <h2 className="font-bold text-lg">Formação Acadêmica</h2>
+          {formFields.map((field, index) => (
+            <div key={field.id} className="space-y-2 border p-2 rounded mb-2">
+              <input {...register(`formacoes.${index}.curso`)} placeholder="Curso" className="input" />
+              <input {...register(`formacoes.${index}.instituicao`)} placeholder="Instituição" className="input" />
+              <input {...register(`formacoes.${index}.ano`)} placeholder="Ano de conclusão" className="input" />
+            </div>
+          ))}
+          <button type="button" onClick={() => addForm({ curso: "", instituicao: "", ano: "" })} className="btn">
+            + Adicionar Formação
+          </button>
         </div>
 
         {/* Idiomas */}
         <div>
-          <label className="block font-semibold">Idiomas</label>
-          <textarea
-            {...register("idiomas")}
-            className="w-full border rounded p-2"
-            placeholder="Um idioma por linha"
-          />
+          <h2 className="font-bold text-lg">Idiomas</h2>
+          {idiFields.map((field, index) => (
+            <div key={field.id} className="space-y-2 border p-2 rounded mb-2">
+              <input {...register(`idiomas.${index}.idioma`)} placeholder="Idioma" className="input" />
+              <input {...register(`idiomas.${index}.nivel`)} placeholder="Nível (Básico, Intermediário, Avançado)" className="input" />
+            </div>
+          ))}
+          <button type="button" onClick={() => addIdioma({ idioma: "", nivel: "" })} className="btn">
+            + Adicionar Idioma
+          </button>
         </div>
 
         {/* Botões */}
-        <div className="flex justify-end gap-4">
-          <button
-            type="button"
-            onClick={() => {
-              reset();
-              navigate("/");
-            }}
-            className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
-          >
-            Cancelar
+        <div className="flex gap-4">
+          <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded shadow">
+            Salvar
           </button>
-          <button
-            type="submit"
-            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-          >
-            {id ? "Atualizar" : "Salvar"}
+          <button type="button" onClick={() => navigate("/")} className="bg-gray-500 text-white px-4 py-2 rounded shadow">
+            Cancelar
           </button>
         </div>
       </form>

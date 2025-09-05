@@ -1,3 +1,43 @@
 {
-  "curriculos": []
+  "curriculos": [
+    {
+      "id": 1757062304126,
+      "nome": "Maria Silva",
+      "email": "maria@email.com",
+      "telefone": "(47) 99999-1234",
+      "rua": "Rua das Flores",
+      "numero": "123",
+      "bairro": "Centro",
+      "cidade": "Ilhota",
+      "estado": "SC",
+      "cep": "88320-000",
+      "resumo": "Profissional dedicada com experiência em desenvolvimento web.",
+      "experiencias": [
+        {
+          "cargo": "Dev Frontend",
+          "empresa": "TechX",
+          "inicio": "2022",
+          "fim": "2023",
+          "descricao": "Desenvolvimento em React"
+        }
+      ],
+      "formacoes": [
+        {
+          "curso": "Sistemas de Informação",
+          "instituicao": "UFSC",
+          "ano": "2024"
+        }
+      ],
+      "idiomas": [
+        {
+          "idioma": "Inglês",
+          "nivel": "Avançado"
+        },
+        {
+          "idioma": "Espanhol",
+          "nivel": "Intermediário"
+        }
+      ]
+    }
+  ]
 }
